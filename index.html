@@ -76,6 +76,24 @@
       font-size: 2rem;
     }
 
+    .countdown-box {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: rgba(0, 255, 65, 0.08);
+      border: 1px solid var(--term-green);
+      border-radius: 10px;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--term-green);
+      letter-spacing: 0.04em;
+    }
+
+    .countdown-box.visible {
+      display: inline-block;
+    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -138,7 +156,7 @@
       background: #020502;
       border: 1px solid var(--term-green);
       border-radius: 10px;
-      padding: 1rem;
+      padding: 0.75rem 1rem 1rem;
       text-align: left;
       font-family: "Courier New", Courier, monospace;
       color: var(--term-green);
@@ -147,8 +165,39 @@
 
     .secret-console.open { display: block; }
 
+    .console-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(0, 255, 65, 0.25);
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.85rem;
+    }
+
+    .close-btn {
+      background: transparent;
+      border: 1px solid var(--term-green);
+      color: var(--term-green);
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      font-family: "Courier New", Courier, monospace;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .close-btn:hover {
+      background: var(--term-green);
+      color: #000000;
+    }
+
     .console-output {
-      height: 200px;
+      height: 190px;
       overflow-y: auto;
       font-size: 0.92rem;
       line-height: 1.5;
@@ -191,6 +240,7 @@
       <div class="event-badge" id="event-status">LIVE EVENT</div>
       <h1 id="event-title">Checking Calendar...</h1>
       <p id="event-desc" style="color:#cccccc; margin:0;"></p>
+      <div class="countdown-box" id="nye-countdown">00d 00h 00m 00s</div>
     </section>
 
     <div class="controls">
@@ -203,11 +253,15 @@
       </select>
     </div>
 
-    <section class="terminal-box" onclick="toggleSecretTerminal()" title="Click to open terminal">
+    <section class="terminal-box" onclick="openSecretTerminal()" title="Click to open terminal">
       <p class="terminal-void">void(0)<span class="cursor">&nbsp;</span></p>
     </section>
 
     <section class="secret-console" id="secret-console">
+      <div class="console-header">
+        <span>void(0) // SECRET TERMINAL</span>
+        <button class="close-btn" onclick="closeSecretTerminal()" title="Close Terminal">X</button>
+      </div>
       <div class="console-output" id="console-output">
         <div>[ACCESS GRANTED] void(0) kernel v1.0</div>
         <div>Type <strong>help</strong> for available commands.</div>
@@ -226,42 +280,47 @@
   </main>
 
   <script>
-    // 1. HOLIDAY LIST (Easy to edit)
+    // 1. HOLIDAY LIST (Easy to edit - English only)
     const HOLIDAYS = [
       {
         id: "newyear",
-        name: "New Year Celebration",
+        name: "New Year's Day",
         month: 1, startDay: 1, endDay: 2,
         particle: "confetti",
-        desc: "Ringing in the new year with midnight fireworks."
+        showCountdown: false,
+        desc: "Celebrating the brand new year with fireworks and fresh beginnings."
       },
       {
         id: "valentine",
         name: "Valentine's Day",
         month: 2, startDay: 14, endDay: 14,
         particle: "hearts",
+        showCountdown: false,
         desc: "Celebrating love, friendship, and sweet treats."
       },
       {
         id: "halloween",
-        name: "Halloween Spooktacular",
+        name: "Halloween",
         month: 10, startDay: 25, endDay: 31,
         particle: "spooky",
-        desc: "Costumes, pumpkins, and late-night spooky vibes."
+        showCountdown: false,
+        desc: "Costumes, pumpkins, and spooky late-night vibes."
       },
       {
-        id: "nochebuena",
-        name: "Nochebuena & Navidad / Christmas",
+        id: "christmas",
+        name: "Christmas Season",
         month: 12, startDay: 1, endDay: 26,
         particle: "snow",
-        desc: "Holiday lights, Nochebuena on Dec 24, and snowfall."
+        showCountdown: false,
+        desc: "Holiday lights, festive cheer, and falling winter snow."
       },
       {
         id: "nye",
         name: "New Year's Eve Countdown",
-        month: 12, startDay: 31, endDay: 31,
+        month: 12, startDay: 27, endDay: 31,
         particle: "confetti",
-        desc: "Final hours of the year—get ready for midnight!"
+        showCountdown: true,
+        desc: "Counting down the final moments until midnight!"
       }
     ];
 
@@ -269,13 +328,17 @@
       id: "default",
       name: "Winter Snowfall Mode",
       particle: "snow",
+      showCountdown: false,
       desc: "Ambient snowfall mode active."
     };
 
     let isAutoMode = true;
     let currentParticleType = "snow";
+    let activeHoliday = DEFAULT_EVENT;
 
     const selectEl = document.getElementById("holiday-select");
+    const countdownEl = document.getElementById("nye-countdown");
+
     HOLIDAYS.forEach(h => {
       const opt = document.createElement("option");
       opt.value = h.id;
@@ -292,11 +355,39 @@
     }
 
     function applyHoliday(holiday, isOverride = false) {
+      activeHoliday = holiday;
       document.getElementById("event-title").textContent = holiday.name;
       document.getElementById("event-desc").textContent = holiday.desc;
       document.getElementById("event-status").textContent =
         isOverride ? "MANUAL PREVIEW" : "ACTIVE TODAY";
       currentParticleType = holiday.particle;
+
+      if (holiday.showCountdown) {
+        countdownEl.classList.add("visible");
+        updateCountdown(new Date());
+      } else {
+        countdownEl.classList.remove("visible");
+      }
+    }
+
+    function updateCountdown(now) {
+      const nextYear = now.getFullYear() + 1;
+      const target = new Date(nextYear, 0, 1, 0, 0, 0);
+      const diff = target - now;
+
+      if (diff <= 0) {
+        countdownEl.textContent = `HAPPY NEW YEAR ${nextYear}!`;
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+
+      const pad = n => String(n).padStart(2, "0");
+      countdownEl.textContent =
+        `Countdown to ${nextYear}: ${days}d ${pad(hours)}h ${pad(mins)}m ${pad(secs)}s`;
     }
 
     function toggleAutoMode() {
@@ -333,7 +424,11 @@
         minute: "2-digit",
         second: "2-digit"
       });
-      if (isAutoMode) applyHoliday(detectTodayHoliday(now), false);
+      if (isAutoMode) {
+        applyHoliday(detectTodayHoliday(now), false);
+      } else if (activeHoliday.showCountdown) {
+        updateCountdown(now);
+      }
     }
 
     // 2. SECRET TERMINAL COMMANDS (Easy to edit)
@@ -342,9 +437,14 @@
     const consoleInput = document.getElementById("console-input");
 
     const COMMANDS = {
-      help: () => "Commands: help | date | holiday | snow | matrix | confetti | portal | clear | exit",
+      help: () => "Commands: help | date | holiday | countdown | snow | matrix | confetti | portal | clear | exit",
       date: () => `System Time: ${new Date().toString()}`,
       holiday: () => `Current Event: ${document.getElementById("event-title").textContent}`,
+      countdown: () => {
+        countdownEl.classList.add("visible");
+        updateCountdown(new Date());
+        return "New Year countdown enabled.";
+      },
       snow: () => {
         currentParticleType = "snow";
         return "Particle mode set to: SNOW";
@@ -366,16 +466,18 @@
         return "";
       },
       exit: () => {
-        consoleBox.classList.remove("open");
-        return "Session closed.";
+        closeSecretTerminal();
+        return "";
       }
     };
 
-    function toggleSecretTerminal() {
-      consoleBox.classList.toggle("open");
-      if (consoleBox.classList.contains("open")) {
-        consoleInput.focus();
-      }
+    function openSecretTerminal() {
+      consoleBox.classList.add("open");
+      consoleInput.focus();
+    }
+
+    function closeSecretTerminal() {
+      consoleBox.classList.remove("open");
     }
 
     function printLine(text) {

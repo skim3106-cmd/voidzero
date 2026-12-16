@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Switchable Portal — Neal.fun</title>
+  <title>VOID(0)</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -16,35 +16,51 @@
       overflow: hidden;
     }
 
-    .hover-zone {
+    /* Visible glowing edge tab + hover trigger so you always see where the sidebar is */
+    .sidebar-wrapper {
       position: fixed;
       top: 0;
       left: 0;
-      width: 18px;
       height: 100vh;
-      z-index: 999;
+      width: 276px;
+      transform: translateX(-256px);
+      transition: transform 0.25s ease;
+      z-index: 9999;
+      display: flex;
+    }
+
+    .sidebar-wrapper:hover {
+      transform: translateX(0);
     }
 
     .sidebar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 260px;
+      width: 256px;
       height: 100vh;
       background: #0d0d0d;
-      border-right: 1px solid #262626;
+      border-right: 2px solid #00ff41;
       padding: 1.25rem 1rem;
-      transform: translateX(-244px);
-      transition: transform 0.25s ease;
-      z-index: 1000;
       display: flex;
       flex-direction: column;
       gap: 0.75rem;
+      box-shadow: 4px 0 25px rgba(0, 0, 0, 0.9);
     }
 
-    .hover-zone:hover + .sidebar,
-    .sidebar:hover {
-      transform: translateX(0);
+    /* Visible handle strip on the left edge */
+    .sidebar-tab {
+      width: 20px;
+      height: 120px;
+      margin: auto 0;
+      background: #111111;
+      border: 1px solid #00ff41;
+      border-left: none;
+      border-radius: 0 8px 8px 0;
+      display: grid;
+      place-items: center;
+      color: #00ff41;
+      font-weight: bold;
+      font-size: 0.85rem;
+      cursor: pointer;
+      user-select: none;
     }
 
     .brand-header {
@@ -104,7 +120,7 @@
     .viewer {
       width: 100%;
       height: 100vh;
-      padding-left: 16px;
+      padding-left: 20px;
       display: flex;
       flex-direction: column;
     }
@@ -136,33 +152,35 @@
 </head>
 <body>
 
-  <div class="hover-zone"></div>
-  <aside class="sidebar">
-    <div class="brand-header">
-      <div class="neal-logo">N</div>
-      <div class="neal-title">neal.fun</div>
-    </div>
+  <div class="sidebar-wrapper">
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="neal-logo">N</div>
+        <div class="neal-title">neal.fun</div>
+      </div>
 
-    <button class="nav-btn active" onclick="switchSite('https://neal.fun', this)">
-      <span>🎮</span> Neal.fun Home
-    </button>
+      <button class="nav-btn active" onclick="switchSite('https://neal.fun', this)">
+        <span>🎮</span> Neal.fun Home
+      </button>
 
-    <button class="nav-btn" onclick="switchSite('https://neal.fun/infinite-craft/', this)">
-      <span>✨</span> Infinite Craft
-    </button>
+      <button class="nav-btn" onclick="switchSite('https://neal.fun/infinite-craft/', this)">
+        <span>✨</span> Infinite Craft
+      </button>
 
-    <button class="nav-btn" onclick="switchSite('https://neal.fun/password-game/', this)">
-      <span>🔐</span> The Password Game
-    </button>
+      <button class="nav-btn" onclick="switchSite('https://neal.fun/password-game/', this)">
+        <span>🔐</span> The Password Game
+      </button>
 
-    <button class="nav-btn" onclick="switchSite('index.html', this)">
-      <span>❄️</span> Holiday void(0) Page
-    </button>
-  </aside>
+      <button class="nav-btn" onclick="switchSite('index.html', this)">
+        <span></span>void(0) Page
+      </button>
+    </aside>
+    <div class="sidebar-tab" title="Hover to open menu">▶</div>
+  </div>
 
   <main class="viewer">
     <div class="notice-bar">
-      <span>Hover the left edge to open the <strong>neal.fun</strong> menu.</span>
+      <span>Hover the green <strong>▶</strong> tab on the left edge to open the <strong>neal.fun</strong> menu.</span>
       <a id="external-link" href="https://neal.fun" target="_blank" rel="noopener">
         Open in New Tab ↗
       </a>

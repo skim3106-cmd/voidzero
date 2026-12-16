@@ -280,7 +280,7 @@
   </main>
 
   <script>
-    // 1. HOLIDAY LIST (Easy to edit - English only)
+    // 1. HOLIDAY LIST (Easy to edit)
     const HOLIDAYS = [
       {
         id: "newyear",
@@ -437,7 +437,7 @@
     const consoleInput = document.getElementById("console-input");
 
     const COMMANDS = {
-      help: () => "Commands: help | date | holiday | countdown | snow | matrix | confetti | portal | clear | exit",
+      help: () => "Commands: help | date | holiday | countdown | snow | matrix | confetti | menu | clear | exit",
       date: () => `System Time: ${new Date().toString()}`,
       holiday: () => `Current Event: ${document.getElementById("event-title").textContent}`,
       countdown: () => {
@@ -457,9 +457,9 @@
         currentParticleType = "confetti";
         return "Particle mode set to: CONFETTI";
       },
-      portal: () => {
-        window.location.href = "portal.html";
-        return "Launching portal.html...";
+      menu: () => {
+        window.top.location.href = "portal.html";
+        return "Opening switchable menu...";
       },
       clear: () => {
         consoleOutput.innerHTML = "";

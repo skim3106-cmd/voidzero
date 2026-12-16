@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VOID(0)</title>
+  <title>void(0) — Switchable Menu</title>
   <style>
     * { box-sizing: border-box; }
 
@@ -16,7 +16,7 @@
       overflow: hidden;
     }
 
-    /* Visible glowing edge tab + hover trigger so you always see where the sidebar is */
+    /* Hover Sidebar */
     .sidebar-wrapper {
       position: fixed;
       top: 0;
@@ -45,7 +45,6 @@
       box-shadow: 4px 0 25px rgba(0, 0, 0, 0.9);
     }
 
-    /* Visible handle strip on the left edge */
     .sidebar-tab {
       width: 20px;
       height: 120px;
@@ -71,24 +70,25 @@
       border-bottom: 1px solid #222222;
     }
 
-    .neal-logo {
+    .brand-logo {
       width: 38px;
       height: 38px;
       border-radius: 10px;
-      background: #ffffff;
+      background: #00ff41;
       color: #000000;
+      font-family: "Courier New", Courier, monospace;
       font-weight: 900;
-      font-size: 1.35rem;
+      font-size: 1.15rem;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
-    .neal-title {
+    .brand-title {
+      font-family: "Courier New", Courier, monospace;
       font-size: 1.25rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: #ffffff;
+      color: #00ff41;
     }
 
     .nav-btn {
@@ -121,25 +121,6 @@
       width: 100%;
       height: 100vh;
       padding-left: 20px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .notice-bar {
-      background: #111111;
-      border-bottom: 1px solid #222222;
-      padding: 0.5rem 1rem;
-      font-size: 0.85rem;
-      color: #aaaaaa;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .notice-bar a {
-      color: #00ff41;
-      text-decoration: none;
-      font-weight: 600;
     }
 
     iframe {
@@ -154,48 +135,88 @@
 
   <div class="sidebar-wrapper">
     <aside class="sidebar">
-      <div class="brand-header">
-        <div class="neal-logo">N</div>
-        <div class="neal-title">neal.fun</div>
-      </div>
-
-      <button class="nav-btn active" onclick="switchSite('https://neal.fun', this)">
-        <span>🎮</span> Neal.fun Home
-      </button>
-
-      <button class="nav-btn" onclick="switchSite('https://neal.fun/infinite-craft/', this)">
-        <span>✨</span> Infinite Craft
-      </button>
-
-      <button class="nav-btn" onclick="switchSite('https://neal.fun/password-game/', this)">
-        <span>🔐</span> The Password Game
-      </button>
-
-      <button class="nav-btn" onclick="switchSite('index.html', this)">
-        <span></span>void(0) Page
-      </button>
+      <div class="brand-header" id="brand-header"></div>
+      <div id="menu-list" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
     </aside>
     <div class="sidebar-tab" title="Hover to open menu">▶</div>
   </div>
 
   <main class="viewer">
-    <div class="notice-bar">
-      <span>Hover the green <strong>▶</strong> tab on the left edge to open the <strong>neal.fun</strong> menu.</span>
-      <a id="external-link" href="https://neal.fun" target="_blank" rel="noopener">
-        Open in New Tab ↗
-      </a>
-    </div>
-    <iframe id="site-frame" src="https://neal.fun" title="Embedded View"></iframe>
+    <iframe id="site-frame" src="index.html" title="Embedded View"></iframe>
   </main>
 
   <script>
-    function switchSite(url, clickedBtn) {
-      document.getElementById("site-frame").src = url;
-      document.getElementById("external-link").href = url;
+    // ==================================================
+    // EASY-TO-EDIT SIDEBAR CONFIG
+    // Add, remove, or rename items in MENU_ITEMS below!
+    // Set newTab: true to open external links in a new tab,
+    // or newTab: false to load inside the main viewer.
+    // ==================================================
+    const SIDEBAR_BRAND = {
+      logoText: "v(0)",
+      title: "void(0)"
+    };
 
-      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
-      clickedBtn.classList.add("active");
-    }
+    const MENU_ITEMS = [
+      {
+        label: "void(0) Home",
+        icon: "❄️",
+        url: "index.html",
+        newTab: false
+      },
+      {
+        label: "Wikipedia",
+        icon: "🌐",
+        url: "https://en.wikipedia.org",
+        newTab: false
+      },
+      {
+        label: "Internet Archive",
+        icon: "📚",
+        url: "https://archive.org",
+        newTab: false
+      },
+      {
+        label: "GitHub",
+        icon: "💻",
+        url: "https://github.com",
+        newTab: true
+      }
+    ];
+
+    // Render Brand Header
+    document.getElementById("brand-header").innerHTML = `
+      <div class="brand-logo">${SIDEBAR_BRAND.logoText}</div>
+      <div class="brand-title">${SIDEBAR_BRAND.title}</div>
+    `;
+
+    // Render Menu Buttons Automatically
+    const menuList = document.getElementById("menu-list");
+    const frame = document.getElementById("site-frame");
+
+    MENU_ITEMS.forEach((item, index) => {
+      const btn = document.createElement("button");
+      btn.className = "nav-btn" + (index === 0 ? " active" : "");
+      btn.innerHTML = `<span>${item.icon}</span> ${item.label}`;
+
+      btn.onclick = () => {
+        if (item.newTab) {
+          window.open(item.url, "_blank", "noopener");
+          return;
+        }
+
+        // Force reload even if clicking index.html while already on it
+        frame.src = "about:blank";
+        setTimeout(() => {
+          frame.src = item.url;
+        }, 10);
+
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      };
+
+      menuList.appendChild(btn);
+    });
   </script>
 </body>
 </html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neal.fun All-in-One Game Switcher</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      background: #121214;
+    }
+    #toolbar {
+      padding: 12px 20px;
+      background: #18181b;
+      color: #ffffff;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #27272a;
+    }
+    label {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    input, select, button {
+      padding: 8px 12px;
+      font-size: 14px;
+      border-radius: 6px;
+      border: 1px solid #3f3f46;
+      background: #27272a;
+      color: #ffffff;
+    }
+    input::placeholder {
+      color: #a1a1aa;
+    }
+    select {
+      min-width: 220px;
+      cursor: pointer;
+    }
+    button {
+      background: #2563eb;
+      border-color: #2563eb;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    iframe {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toolbar">
+    <label for="gameSelect">Neal.fun Switcher:</label>
+    <input type="text" id="searchBox" placeholder="Filter games...">
+    <select id="gameSelect"></select>
+    <button id="openTabBtn" title="Use this if a game refuses to load inside the frame">Open in New Tab ↗</button>
+  </div>
+
+  <iframe id="gameFrame" src="https://neal.fun" allow="fullscreen"></iframe>
+
+  <script>
+    const games = [
+      { name: "Infinite Craft", slug: "infinite-craft" },
+      { name: "The Password Game", slug: "password-game" },
+      { name: "Stimulation Clicker", slug: "stimulation-clicker" },
+      { name: "I'm Not a Robot", slug: "not-a-robot" },
+      { name: "Internet Roadtrip", slug: "internet-roadtrip" },
+      { name: "Spend Bill Gates' Money", slug: "spend" },
+      { name: "Spend Elon Musk's Money", slug: "elon-musk" },
+      { name: "Asteroid Launcher", slug: "asteroid-launcher" },
+      { name: "Draw a Perfect Circle", slug: "perfect-circle" },
+      { name: "Wonders of Street View", slug: "wonders-of-street-view" },
+      { name: "Absurd Trolley Problems", slug: "absurd-trolley-problems" },
+      { name: "The Deep Sea", slug: "deep-sea" },
+      { name: "The Size of Space", slug: "size-of-space" },
+      { name: "Size of Life", slug: "size-of-life" },
+      { name: "Space Elevator", slug: "space-elevator" },
+      { name: "Earth Reviews", slug: "earth-reviews" },
+      { name: "Design the Next iPhone", slug: "design-the-next-iphone" },
+      { name: "Draw Logos From Memory", slug: "logos-from-memory" },
+      { name: "The Auction Game", slug: "auction-game" },
+      { name: "Printing Money", slug: "printing-money" },
+      { name: "Life Stats", slug: "life-stats" },
+      { name: "Life Checklist", slug: "life-checklist" },
+      { name: "Internet Artifacts", slug: "internet-artifacts" },
+      { name: "Ambient Chaos", slug: "ambient-chaos" },
+      { name: "Constellation Draw", slug: "constellation-draw" },
+      { name: "Sandboxels", slug: "sandboxels" },
+      { name: "Wiki Spy", slug: "wiki-spy" },
+      { name: "Cursor Camp", slug: "cursor-camp" },
+      { name: "Battle Draw", slug: "battle-draw" },
+      { name: "Unusual Suspects", slug: "unusual-suspects" },
+      { name: "Days Since Incident", slug: "days-since-incident" },
+      { name: "Let's Settle This", slug: "lets-settle-this" },
+      { name: "Rocks", slug: "rocks" },
+      { name: "Sell! Sell! Sell!", slug: "sell-sell-sell" },
+      { name: "Universe Forecast", slug: "universe-forecast" },
+      { name: "Dark Patterns", slug: "dark-patterns" },
+      { name: "Who Was Alive?", slug: "who-was-alive" },
+      { name: "Where Does the Day Go?", slug: "where-does-the-day-go" },
+      { name: "Speed", slug: "speed" },
+      { name: "Paper", slug: "paper" },
+      { name: "Progress", slug: "progress" },
+      { name: "Baby Map", slug: "baby-map" },
+      { name: "Share This Page", slug: "share-this-page" }
+    ];
+
+    const baseUrl = "https://neal.fun/";
+    const searchBox = document.getElementById("searchBox");
+    const gameSelect = document.getElementById("gameSelect");
+    const gameFrame = document.getElementById("gameFrame");
+    const openTabBtn = document.getElementById("openTabBtn");
+
+    function renderOptions(filterText = "") {
+      const query = filterText.toLowerCase();
+      gameSelect.innerHTML = "";
+
+      const filtered = games.filter(game => game.name.toLowerCase().includes(query));
+      
+      filtered.forEach(game => {
+        const fullUrl = baseUrl + game.slug + "/";
+        const option = new Option(game.name, fullUrl);
+        gameSelect.add(option);
+      });
+
+      if (filtered.length > 0) {
+        gameFrame.src = baseUrl + filtered[0].slug + "/";
+      }
+    }
+
+    // Initialize dropdown
+    renderOptions();
+
+    // Update iframe when dropdown changes
+    gameSelect.addEventListener("change", () => {
+      gameFrame.src = gameSelect.value;
+    });
+
+    // Filter games as user types
+    searchBox.addEventListener("input", () => {
+      renderOptions(searchBox.value);
+    });
+
+    // Fallback button to launch current selection in a new tab
+    openTabBtn.addEventListener("click", () => {
+      if (gameSelect.value) {
+        window.open(gameSelect.value, "_blank");
+      }
+    });
+  </script>
+
+</body>
+</html>

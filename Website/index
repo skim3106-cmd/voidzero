@@ -5,5 +5,12 @@
 </head>
 <body>
   <h1>Void(0)</h1>
+  <p>Welcome to Void(0)!</p>
+  <p>Game list</p>
+  <div class="iframely-embed">
+    <div class="iframely-responsive" style="height: 140px; padding-bottom: 0;">
+      <a href="https://neal.fun/sandboxels/" data-iframely-url="//iframely.net/BmxU7sQK?card=small&theme=dark"></a>
+    </div>
+  </div><script async src="//iframely.net/embed.js"></script>
 </body>
 </html>

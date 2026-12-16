@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Switchable Portal — Neal.fun</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #000000;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .hover-zone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 18px;
+      height: 100vh;
+      z-index: 999;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 100vh;
+      background: #0d0d0d;
+      border-right: 1px solid #262626;
+      padding: 1.25rem 1rem;
+      transform: translateX(-244px);
+      transition: transform 0.25s ease;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .hover-zone:hover + .sidebar,
+    .sidebar:hover {
+      transform: translateX(0);
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.5rem 1rem;
+      border-bottom: 1px solid #222222;
+    }
+
+    .neal-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #000000;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .neal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      padding: 0.75rem 0.9rem;
+      background: #161616;
+      color: #e5e5e5;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: #222222;
+    }
+
+    .nav-btn.active {
+      border-color: #00ff41;
+      color: #00ff41;
+    }
+
+    .viewer {
+      width: 100%;
+      height: 100vh;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .notice-bar {
+      background: #111111;
+      border-bottom: 1px solid #222222;
+      padding: 0.5rem 1rem;
+      font-size: 0.85rem;
+      color: #aaaaaa;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notice-bar a {
+      color: #00ff41;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #000000;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hover-zone"></div>
+  <aside class="sidebar">
+    <div class="brand-header">
+      <div class="neal-logo">N</div>
+      <div class="neal-title">neal.fun</div>
+    </div>
+
+    <button class="nav-btn active" onclick="switchSite('https://neal.fun', this)">
+      <span>🎮</span> Neal.fun Home
+    </button>
+
+    <button class="nav-btn" onclick="switchSite('https://neal.fun/infinite-craft/', this)">
+      <span>✨</span> Infinite Craft
+    </button>
+
+    <button class="nav-btn" onclick="switchSite('https://neal.fun/password-game/', this)">
+      <span>🔐</span> The Password Game
+    </button>
+
+    <button class="nav-btn" onclick="switchSite('index.html', this)">
+      <span>❄️</span> Holiday void(0) Page
+    </button>
+  </aside>
+
+  <main class="viewer">
+    <div class="notice-bar">
+      <span>Hover the left edge to open the <strong>neal.fun</strong> menu.</span>
+      <a id="external-link" href="https://neal.fun" target="_blank" rel="noopener">
+        Open in New Tab ↗
+      </a>
+    </div>
+    <iframe id="site-frame" src="https://neal.fun" title="Embedded View"></iframe>
+  </main>
+
+  <script>
+    function switchSite(url, clickedBtn) {
+      document.getElementById("site-frame").src = url;
+      document.getElementById("external-link").href = url;
+
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
+      clickedBtn.classList.add("active");
+    }
+  </script>
+</body>
+</html>

@@ -43,6 +43,7 @@
       flex-direction: column;
       gap: 0.75rem;
       box-shadow: 4px 0 25px rgba(0, 0, 0, 0.9);
+      overflow-y: auto;
     }
 
     .sidebar-tab {
@@ -142,26 +143,34 @@
   </div>
 
   <main class="viewer">
-    <iframe id="site-frame" src="index.html" title="Embedded View"></iframe>
+    <iframe id="site-frame" src="home.html" title="Embedded View"></iframe>
   </main>
 
   <script>
-    // ==================================================
+    // =========================================================================
     // EASY-TO-EDIT SIDEBAR CONFIG
-    // Add, remove, or rename items in MENU_ITEMS below!
-    // Set newTab: true to open external links in a new tab,
-    // or newTab: false to load inside the main viewer.
-    // ==================================================
-    const SIDEBAR_BRAND = {
+    // 1. Change logoText, title, or defaultPage below.
+    // 2. Add, remove, or edit buttons inside MENU_ITEMS.
+    //    - newTab: false -> opens inside the main screen
+    //    - newTab: true  -> opens in a new browser tab
+    // =========================================================================
+    const SIDEBAR_CONFIG = {
       logoText: "v(0)",
-      title: "void(0)"
+      title: "void(0)",
+      defaultPage: "home.html"
     };
 
     const MENU_ITEMS = [
       {
-        label: "void(0) Home",
-        icon: "❄️",
-        url: "index.html",
+        label: "Home",
+        icon: "🏠",
+        url: "home.html",
+        newTab: false
+      },
+      {
+        label: "Games Arcade",
+        icon: "🎮",
+        url: "games.html",
         newTab: false
       },
       {
@@ -180,31 +189,34 @@
         label: "GitHub",
         icon: "💻",
         url: "https://github.com",
-        newTab: false
+        newTab: true
       },
       {
-        label: "Cloak",
+        label: "Cloak (Classroom)",
         icon: "🤫",
         url: "https://classroom.google.com/",
         newTab: true
       }
-      {
-        label: "DuckMath",
-        icon: "🦆",
-        url: "https://unpkg.com/classroomduck@1.0.0/index.html",
-        newTab: false
-      }
     ];
+    // =========================================================================
+
+    // Prevent infinite loop if index.html is ever loaded inside an iframe
+    if (window.self !== window.top) {
+      document.querySelector(".sidebar-wrapper").style.display = "none";
+      document.querySelector(".viewer").style.paddingLeft = "0";
+    }
+
+    const frame = document.getElementById("site-frame");
+    frame.src = SIDEBAR_CONFIG.defaultPage;
 
     // Render Brand Header
     document.getElementById("brand-header").innerHTML = `
-      <div class="brand-logo">${SIDEBAR_BRAND.logoText}</div>
-      <div class="brand-title">${SIDEBAR_BRAND.title}</div>
+      <div class="brand-logo">${SIDEBAR_CONFIG.logoText}</div>
+      <div class="brand-title">${SIDEBAR_CONFIG.title}</div>
     `;
 
     // Render Menu Buttons Automatically
     const menuList = document.getElementById("menu-list");
-    const frame = document.getElementById("site-frame");
 
     MENU_ITEMS.forEach((item, index) => {
       const btn = document.createElement("button");
@@ -217,7 +229,6 @@
           return;
         }
 
-        // Force reload even if clicking index.html while already on it
         frame.src = "about:blank";
         setTimeout(() => {
           frame.src = item.url;

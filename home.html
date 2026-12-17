@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>void(0) - Home</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0d1f12 0%, #050505 70%);
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .hero {
+      text-align: center;
+      max-width: 680px;
+      width: 100%;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(0, 255, 65, 0.12);
+      border: 1px solid #00ff41;
+      color: #00ff41;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: "Courier New", Courier, monospace;
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      margin: 0 0 0.75rem;
+      color: #00ff41;
+      text-shadow: 0 0 20px rgba(0, 255, 65, 0.35);
+    }
+
+    p {
+      color: #a3a3a3;
+      font-size: 1.05rem;
+      margin: 0 0 2rem;
+      line-height: 1.5;
+    }
+
+    .search-box {
+      display: flex;
+      gap: 0.5rem;
+      width: 100%;
+      margin-bottom: 2.5rem;
+    }
+
+    .search-box input {
+      flex: 1;
+      padding: 0.9rem 1.1rem;
+      border-radius: 12px;
+      border: 1px solid #2a2a2a;
+      background: #111111;
+      color: #ffffff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: #00ff41;
+    }
+
+    .search-box button {
+      padding: 0.9rem 1.4rem;
+      border-radius: 12px;
+      border: none;
+      background: #00ff41;
+      color: #000000;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .search-box button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1rem;
+      width: 100%;
+      max-width: 780px;
+    }
+
+    .card {
+      background: #111111;
+      border: 1px solid #222222;
+      border-radius: 14px;
+      padding: 1.25rem;
+      text-align: left;
+      text-decoration: none;
+      color: #ffffff;
+      transition: border-color 0.2s, transform 0.2s;
+      cursor: pointer;
+      display: block;
+    }
+
+    .card:hover {
+      border-color: #00ff41;
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 0.25rem;
+      color: #00ff41;
+    }
+
+    .card-desc {
+      font-size: 0.85rem;
+      color: #888888;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="badge" id="hero-badge"></div>
+    <h1 id="hero-title"></h1>
+    <p id="hero-subtitle"></p>
+
+    <form class="search-box" onsubmit="goUrl(event)">
+      <input type="text" id="urlInput" placeholder="Enter a URL or search Wikipedia..." required />
+      <button type="submit">Launch</button>
+    </form>
+  </div>
+
+  <div class="cards" id="quick-cards"></div>
+
+  <script>
+    // =========================================================================
+    // EASY-TO-EDIT HOME PAGE CONFIG
+    // 1. Edit the text in HOME_CONFIG below.
+    // 2. Add, remove, or edit shortcut cards in QUICK_CARDS below.
+    // =========================================================================
+    const HOME_CONFIG = {
+      badge: "SYSTEM READY // v(0)",
+      title: "void(0)",
+      subtitle: "Hover the green tab on the left edge at any time to switch tools, or jump straight into your games library below.",
+      searchPlaceholder: "Enter a URL (e.g. https://en.wikipedia.org) or search Wikipedia...",
+      searchEngineUrl: "https://en.wikipedia.org/w/index.php?search="
+    };
+
+    const QUICK_CARDS = [
+      {
+        icon: "🎮",
+        title: "Games Arcade",
+        description: "Bento-grid game hub with search, fullscreen iframe & back button.",
+        url: "games.html",
+        newTab: false
+      },
+      {
+        icon: "🌐",
+        title: "Wikipedia",
+        description: "Browse articles directly inside the viewer.",
+        url: "https://en.wikipedia.org",
+        newTab: false
+      },
+      {
+        icon: "📚",
+        title: "Internet Archive",
+        description: "Access books, retro software, and media.",
+        url: "https://archive.org",
+        newTab: false
+      }
+    ];
+    // =========================================================================
+
+    document.getElementById("hero-badge").textContent = HOME_CONFIG.badge;
+    document.getElementById("hero-title").textContent = HOME_CONFIG.title;
+    document.getElementById("hero-subtitle").textContent = HOME_CONFIG.subtitle;
+    document.getElementById("urlInput").placeholder = HOME_CONFIG.searchPlaceholder;
+
+    const cardsContainer = document.getElementById("quick-cards");
+    QUICK_CARDS.forEach(item => {
+      const a = document.createElement("a");
+      a.className = "card";
+      a.href = item.url;
+      if (item.newTab) {
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
+      a.innerHTML = `
+        <div class="card-icon">${item.icon}</div>
+        <div class="card-title">${item.title}</div>
+        <div class="card-desc">${item.description}</div>
+      `;
+      cardsContainer.appendChild(a);
+    });
+
+    function goUrl(e) {
+      e.preventDefault();
+      let val = document.getElementById("urlInput").value.trim();
+      if (!val) return;
+      if (!val.startsWith("http://") && !val.startsWith("https://")) {
+        if (val.includes(".") && !val.includes(" ")) {
+          val = "https://" + val;
+        } else {
+          val = HOME_CONFIG.searchEngineUrl + encodeURIComponent(val);
+        }
+      }
+      window.location.href = val;
+    }
+  </script>
+
+</body>
+</html>

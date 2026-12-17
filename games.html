@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>void(0) - Games</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #142218;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    /* Bento Grid Layout */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      grid-auto-rows: 145px;
+      grid-auto-flow: dense;
+      gap: 12px;
+      padding: 14px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* Brand + Search Card (Top Left, 2x1) */
+    .brand-card {
+      grid-column: span 2;
+      grid-row: span 1;
+      background: #0d0d0d;
+      border: 2px solid #00ff41;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-name {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      font-size: 1.3rem;
+      color: #00ff41;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .home-link {
+      background: #1a1a1a;
+      color: #00ff41;
+      border: 1px solid #00ff41;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .home-link:hover {
+      background: #00ff41;
+      color: #000000;
+    }
+
+    /* Search Bar inside Brand Card */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #181818;
+      border: 1px solid #2e2e2e;
+      border-radius: 10px;
+      padding: 5px 10px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-bar:focus-within {
+      border-color: #00ff41;
+      box-shadow: 0 0 10px rgba(0, 255, 65, 0.25);
+    }
+
+    .search-bar input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .clear-btn {
+      display: none;
+      background: transparent;
+      border: none;
+      color: #888888;
+      font-size: 0.9rem;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+
+    .clear-btn:hover {
+      color: #00ff41;
+    }
+
+    /* Empty Search State */
+    .empty-state {
+      grid-column: 1 / -1;
+      grid-row: span 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #0d0d0d;
+      border: 1px dashed #2e2e2e;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      color: #a3a3a3;
+    }
+
+    .empty-state strong {
+      color: #00ff41;
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .reset-search-btn {
+      margin-top: 0.9rem;
+      background: #00ff41;
+      color: #000000;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    /* Game Tiles */
+    .game-tile {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #1d1d1d;
+      border: 2px solid transparent;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .game-tile:hover {
+      transform: scale(1.03);
+      border-color: #00ff41;
+      box-shadow: 0 8px 22px rgba(0, 255, 65, 0.25);
+      z-index: 2;
+    }
+
+    /* Bento Tile Size Variants */
+    .tile-big {
+      grid-column: span 3;
+      grid-row: span 3;
+    }
+
+    .tile-wide {
+      grid-column: span 2;
+      grid-row: span 1;
+    }
+
+    .tile-tall {
+      grid-column: span 1;
+      grid-row: span 2;
+    }
+
+    @media (max-width: 650px) {
+      .tile-big {
+        grid-column: span 2;
+        grid-row: span 2;
+      }
+    }
+
+    .game-tile img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .game-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: #00ff41;
+      background: radial-gradient(circle at top, #18301f, #0d0d0d);
+    }
+
+    .game-label {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px 10px 8px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.92), transparent);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+    }
+
+    .game-tile:hover .game-label {
+      opacity: 1;
+    }
+
+    /* Fullscreen Game Iframe Overlay */
+    #player-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 10000;
+      flex-direction: column;
+    }
+
+    .player-bar {
+      height: 48px;
+      background: #0d0d0d;
+      border-bottom: 2px solid #00ff41;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #00ff41;
+      color: #000000;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .back-btn:hover {
+      transform: scale(1.03);
+    }
+
+    .now-playing {
+      font-family: "Courier New", Courier, monospace;
+      color: #00ff41;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .fullscreen-btn {
+      background: #1a1a1a;
+      color: #e5e5e5;
+      border: 1px solid #333333;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .fullscreen-btn:hover {
+      border-color: #00ff41;
+      color: #00ff41;
+    }
+
+    #game-frame {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: #000000;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Bento Grid -->
+  <div class="grid-container" id="games-grid">
+    <!-- Top-Left Brand & Live Search Tile -->
+    <div class="brand-card">
+      <div class="brand-top">
+        <div class="brand-name" id="arcade-brand">🎮 void(0)</div>
+        <a href="home.html" class="home-link">← Home</a>
+      </div>
+      <div class="search-bar">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="🔍 Search games... (Press /)"
+          autocomplete="off"
+          oninput="handleSearch()"
+        />
+        <button class="clear-btn" id="clearSearchBtn" onclick="clearSearch()" title="Clear search">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Iframe Player with Back Button -->
+  <div id="player-overlay">
+    <div class="player-bar">
+      <button class="back-btn" onclick="closeGame()">← Back to Games</button>
+      <div class="now-playing" id="now-playing-title">Game Title</div>
+      <button class="fullscreen-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+    </div>
+    <iframe id="game-frame" src="" allowfullscreen></iframe>
+  </div>
+
+  <script>
+    // =========================================================================
+    // EASY-TO-EDIT GAMES CONFIG
+    // Paste your Photo URL in `image` and your Game URL in `url`.
+    // - title: Game name (used for search and hover title)
+    // - tags:  Optional extra search keywords (e.g. "car racing 3d")
+    // - image: Direct URL to the game thumbnail photo
+    // - url:   Direct URL to the game page to load in the iframe
+    // - size:  "big" (3x3 featured square), "wide" (2x1), "tall" (1x2), or "normal" (1x1)
+    // =========================================================================
+    const ARCADE_TITLE = "🎮 void(0)";
+
+    const GAMES = [
+      {
+        title: "Golf Orbit",
+        tags: "golf sports featured",
+        image: "",
+        url: "",
+        size: "big"
+      },
+      {
+        title: "Battle Royale",
+        tags: "shooter action",
+        image: "",
+        url: "",
+        size: "normal"
+      },
+      {
+        title: "Survival Arena",
+        tags: "car arena multiplayer",
+        image: "",
+        url: "",
+        size: "normal"
+      },
+      {
+        title: "Escape Car",
+        tags: "driving police chase",
+        image: "",
+        url: "",
+        size: "normal"
+      },
+      {
+        title: "Drift King",
+        tags: "car racing drift",
+        image: "",
+        url: "",
+        size: "normal"
+      },
+      {
+  title: "Run 3",
+  tags: "runner space endless coolmath",
+  image: "https://placehold.co",
+  url: "https://www.coolmathgames.com/sites/default/files/public_games/33059/",
+  size: "normal"
+},
+
+      {
+        title: "Stack Fire Ball",
+        tags: "arcade tower smash",
+        image: "",
+        url: "",
+        size: "normal"
+      },
+      {
+        title: "Survival Karts",
+        tags: "racing kart battle",
+        image: "",
+        url: "",
+        size: "normal"
+      },
+      {
+        title: "Run 3D",
+        tags: "runner space endless",
+        image: "",
+        url: "",
+        size: "normal"
+      }
+    ];
+    // =========================================================================
+
+    document.getElementById("arcade-brand").textContent = ARCADE_TITLE;
+
+    const grid = document.getElementById("games-grid");
+    const brandCard = grid.firstElementChild;
+    const searchInput = document.getElementById("searchInput");
+    const clearSearchBtn = document.getElementById("clearSearchBtn");
+    const overlay = document.getElementById("player-overlay");
+    const gameFrame = document.getElementById("game-frame");
+    const nowPlayingTitle = document.getElementById("now-playing-title");
+
+    function handleSearch() {
+      clearSearchBtn.style.display = searchInput.value.length > 0 ? "block" : "none";
+      renderGames();
+    }
+
+    function clearSearch() {
+      searchInput.value = "";
+      clearSearchBtn.style.display = "none";
+      renderGames();
+      searchInput.focus();
+    }
+
+    function renderGames() {
+      const query = searchInput.value.trim().toLowerCase();
+
+      grid.innerHTML = "";
+      grid.appendChild(brandCard);
+
+      const filtered = GAMES.filter(game => {
+        const titleMatch = game.title.toLowerCase().includes(query);
+        const tagMatch = (game.tags || "").toLowerCase().includes(query);
+        return titleMatch || tagMatch;
+      });
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.innerHTML = `
+          <strong>No games matched "${searchInput.value}"</strong>
+          <span>Try searching another title or keyword.</span>
+          <button class="reset-search-btn" onclick="clearSearch()">Show All Games</button>
+        `;
+        grid.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(game => {
+        const tile = document.createElement("div");
+        const sizeClass =
+          game.size === "big" ? "tile-big" :
+          game.size === "wide" ? "tile-wide" :
+          game.size === "tall" ? "tile-tall" : "";
+
+        tile.className = `game-tile ${sizeClass}`;
+
+        if (game.image) {
+          const img = document.createElement("img");
+          img.src = game.image;
+          img.alt = game.title;
+          img.loading = "lazy";
+          img.onerror = () => {
+            img.remove();
+            const fallback = document.createElement("div");
+            fallback.className = "game-fallback";
+            fallback.textContent = game.title;
+            tile.prepend(fallback);
+          };
+          tile.appendChild(img);
+        } else {
+          const fallback = document.createElement("div");
+          fallback.className = "game-fallback";
+          fallback.textContent = game.title;
+          tile.appendChild(fallback);
+        }
+
+        const label = document.createElement("div");
+        label.className = "game-label";
+        label.textContent = game.title;
+        tile.appendChild(label);
+
+        tile.onclick = () => openGame(game);
+        grid.appendChild(tile);
+      });
+    }
+
+    function openGame(game) {
+      if (!game.url) {
+        alert(`No URL set for "${game.title}" yet. Add its link in the GAMES list inside games.html!`);
+        return;
+      }
+      nowPlayingTitle.textContent = game.title;
+      gameFrame.src = game.url;
+      overlay.style.display = "flex";
+    }
+
+    function closeGame() {
+      overlay.style.display = "none";
+      gameFrame.src = "about:blank";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        overlay.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen();
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "/" && document.activeElement !== searchInput && overlay.style.display !== "flex") {
+        e.preventDefault();
+        searchInput.focus();
+      } else if (e.key === "Escape") {
+        if (overlay.style.display === "flex") {
+          closeGame();
+        } else if (searchInput.value.length > 0) {
+          clearSearch();
+        }
+      }
+    });
+
+    renderGames();
+  </script>
+</body>
+</html>
